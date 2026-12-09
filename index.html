@@ -3,32 +3,27 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PURE HOME — Химчистка мебели</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#f4f5f2;color:#252923;font-family:Arial,sans-serif}
-.container{max-width:520px;margin:25px auto;background:white;padding:25px;border-radius:18px}
-h1{text-align:center;letter-spacing:4px;margin-bottom:5px}
+body{margin:0;padding:20px;background:#f3f5f1;color:#26352c;font-family:Arial,sans-serif}
+.container{max-width:520px;margin:20px auto;background:white;padding:24px;border-radius:18px}
+h1{text-align:center;letter-spacing:4px}
 .sub{text-align:center;color:#777;margin-bottom:25px}
 h2{font-size:21px}
-input,select,textarea{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #ddd;border-radius:10px;font-size:16px;background:white}
-label{font-size:14px;font-weight:bold}
-button{width:100%;padding:16px;background:#273d32;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold}
-.note{text-align:center;color:#777;font-size:13px;margin-top:18px}
-.price{text-align:center;background:#f1f4ef;padding:15px;border-radius:10px;margin:15px 0}
+label{display:block;font-weight:bold;font-size:14px;margin-top:13px}
+input,select,textarea{width:100%;padding:14px;margin-top:7px;border:1px solid #ddd;border-radius:10px;font-size:16px;background:white}
+button{width:100%;padding:16px;margin-top:20px;background:#293e32;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold}
+button:disabled{opacity:.6}
+.note{text-align:center;color:#777;font-size:13px;margin-top:20px}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>PURE HOME</h1>
 <p class="sub">Профессиональная химчистка мебели · Караганда</p>
-
-<div class="price">
-<strong>Чистота и свежесть вашего дома</strong><br>
-Оставьте заявку — мы свяжемся с вами!
-</div>
 
 <h2>Оставить заявку</h2>
 
@@ -37,28 +32,39 @@ button{width:100%;padding:16px;background:#273d32;color:white;border:0;border-ra
 <input name="customer_name" required placeholder="Как вас зовут?">
 
 <label>Номер телефона</label>
-<input name="phone" required type="tel" placeholder="+7 777 000 00 00">
-
-<label>Что нужно почистить?</label>
-<select name="furniture_type" required>
-<option value="">Выберите мебель</option>
-<option>Диван</option>
-<option>Матрас</option>
-<option>Кресло</option>
-<option>Стулья</option>
-<option>Ковёр</option>
-<option>Автомобильный салон</option>
-<option>Другое</option>
-</select>
-
-<label>Опишите мебель и загрязнения</label>
-<textarea name="description" rows="3" placeholder="Например: диван трёхместный, есть пятна..."></textarea>
+<input name="phone" type="tel" required placeholder="+7 777 000 00 00">
 
 <label>Адрес</label>
-<input name="address" required placeholder="Ваш адрес">
+<input name="address" placeholder="Ваш адрес">
 
-<label>Фото мебели</label>
-<input id="photo" type="file" accept="image/*">
+<label>Дата чистки</label>
+<input name="preferred_date" type="date">
+
+<label>Удобное время</label>
+<select name="preferred_time">
+<option value="">Выберите время</option>
+<option>Утром</option>
+<option>Днём</option>
+<option>Вечером</option>
+</select>
+
+<label>Какая мебель?</label>
+<select id="furniture" required>
+<option value="">Выберите мебель</option>
+<option value="Диван">Диван</option>
+<option value="Матрас">Матрас</option>
+<option value="Кресло">Кресло</option>
+<option value="Стулья">Стулья</option>
+<option value="Ковёр">Ковёр</option>
+<option value="Автомобильный салон">Автомобильный салон</option>
+<option value="Другое">Другое</option>
+</select>
+
+<label>Количество и подробности</label>
+<textarea name="details" rows="4" placeholder="Например: диван 3-местный, есть пятна..."></textarea>
+
+<label>Примерная стоимость (если известна)</label>
+<input name="estimated_price" type="number" min="0" placeholder="Укажите сумму в тенге">
 
 <button id="submitBtn" type="submit">Отправить заявку</button>
 </form>
@@ -72,7 +78,7 @@ const SUPABASE_KEY = "sb_publishable_dFLx-wRtpE3hEXdbNUKxFw__WhKnp3h";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-document.getElementById("orderForm").addEventListener("submit", async function(e) {
+document.getElementById("orderForm").addEventListener("submit", async function(e){
   e.preventDefault();
 
   const button = document.getElementById("submitBtn");
@@ -81,42 +87,33 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
 
   try {
     const form = new FormData(this);
-    let photoPath = null;
-    const file = document.getElementById("photo").files[0];
-
-    if (file) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = Date.now() + "_" + safeName;
-
-      const { data, error } = await db.storage
-        .from("order-photos")
-        .upload(path, file);
-
-      if (error) throw error;
-      photoPath = data.path;
-    }
 
     const order = {
       customer_name: form.get("customer_name"),
       phone: form.get("phone"),
-      furniture_type: form.get("furniture_type"),
-      description: form.get("description"),
-      address: form.get("address"),
-      photo_url: photoPath,
-      price: null,
+      address: form.get("address") || null,
+      preferred_date: form.get("preferred_date") || null,
+      preferred_time: form.get("preferred_time") || null,
+      furniture: {
+        type: document.getElementById("furniture").value
+      },
+      details: form.get("details") || null,
+      estimated_price: form.get("estimated_price")
+        ? Number(form.get("estimated_price"))
+        : null,
       status: "new"
     };
 
-    const { error } = await db.from("orders").insert([order]);
+    const {error} = await db.from("orders").insert([order]);
 
-    if (error) throw error;
+    if(error) throw error;
 
-    alert("Спасибо! Ваша заявка отправлена. PURE HOME скоро свяжется с вами.");
+    alert("Заявка успешно отправлена! PURE HOME скоро свяжется с вами.");
     this.reset();
 
-  } catch (error) {
-    console.error(error);
-    alert("Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами по телефону.");
+  } catch(error) {
+    console.error("Ошибка заявки:", error);
+    alert("Ошибка отправки: " + error.message);
   }
 
   button.disabled = false;
