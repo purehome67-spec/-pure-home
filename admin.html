@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PURE HOME — Админ-панель</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#f2f4f1;color:#26372c;font-family:Arial,sans-serif}
+.wrap{max-width:750px;margin:auto}
+header{background:#293e32;color:white;padding:22px;border-radius:16px;margin-bottom:18px}
+header h1{letter-spacing:4px;margin:0}
+header p{margin-bottom:0;color:#d5dfd7}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:15px}
+input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ddd;border-radius:9px;font-size:16px}
+button{padding:12px 16px;background:#293e32;color:white;border:0;border-radius:9px;font-size:15px}
+button:disabled{opacity:.5}
+.secondary{background:#777}
+.order{background:white;padding:18px;border-radius:14px;margin-bottom:14px}
+.order h3{margin:0 0 10px}
+.meta{font-size:14px;line-height:1.7;color:#555}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.photos img{width:105px;height:105px;object-fit:cover;border-radius:9px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small{font-size:12px;color:#777}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>PURE HOME</h1>
+<p>Панель управления заказами</p>
+</header>
+
+<div id="login" class="card">
+<h2>Вход администратора</h2>
+<form id="loginForm">
+<label>Электронная почта</label>
+<input id="email" type="email" required placeholder="Ваша почта">
+<label>Пароль</label>
+<input id="password" type="password" required placeholder="Ваш пароль">
+<button type="submit">Войти</button>
+</form>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2>Заявки</h2>
+<button class="secondary" id="logout">Выйти</button>
+</div>
+<button id="refresh">Обновить заявки</button>
+<p id="message"></p>
+</div>
+<div id="orders"></div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ilwrlamjqohyxkigyuer.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dFLx-wRtpE3hEXdbNUKxFw__WhKnp3h";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginBox = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const ordersBox = document.getElementById("orders");
+
+function showMessage(text){
+  document.getElementById("message").textContent = text;
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+}
+
+function furnitureName(value){
+  if(!value) return "Не указано";
+  if(typeof value === "string") return value;
+  return value.type || JSON.stringify(value);
+}
+
+function showLoggedIn(){
+  loginBox.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  loadOrders();
+}
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("loginMessage");
+  message.textContent = "Входим...";
+
+  const {error} = await db.auth.signInWithPassword({email,password});
+  if(error){
+    message.textContent = "Ошибка входа: " + error.message;
+    return;
+  }
+  showLoggedIn();
+});
+
+document.getElementById("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  dashboard.classList.add("hidden");
+  loginBox.classList.remove("hidden");
+});
+
+document.getElementById("refresh").addEventListener("click",loadOrders);
+
+async function loadOrders(){
+  showMessage("Загружаем заявки...");
+  ordersBox.innerHTML = "";
+
+  const {data,error} = await db
+    .from("orders")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    showMessage("Не удалось загрузить заявки: " + error.message);
+    return;
+  }
+
+  if(!data || data.length === 0){
+    showMessage("Пока заявок нет.");
+    return;
+  }
+
+  showMessage("Всего заявок: " + data.length);
+
+  for(const order of data){
+    const card = document.createElement("div");
+    card.className = "order";
+    const date = order.created_at
+      ? new Date(order.created_at).toLocaleString("ru-RU")
+      : "Не указана";
+
+    card.innerHTML = `
+      <h3>Заявка #${escapeHTML(order.id)}</h3>
+      <div class="meta">
+        <b>Клиент:</b> ${escapeHTML(order.customer_name)}<br>
+        <b>Телефон:</b> ${escapeHTML(order.phone)}<br>
+        <b>Адрес:</b> ${escapeHTML(order.address || "Не указан")}<br>
+        <b>Мебель:</b> ${escapeHTML(furnitureName(order.furniture))}<br>
+        <b>Дата чистки:</b> ${escapeHTML(order.preferred_date || "Не выбрана")}<br>
+        <b>Время:</b> ${escapeHTML(order.preferred_time || "Не выбрано")}<br>
+        <b>Подробности:</b> ${escapeHTML(order.details || "Нет")}<br>
+        <b>Создана:</b> ${escapeHTML(date)}
+      </div>
+      <div class="photos">Загружаем фотографии...</div>
+      <label>Стоимость, ₸</label>
+      <input class="price" type="number" min="0" placeholder="Введите стоимость">
+      <label>Статус заказа</label>
+      <select class="status">
+        <option value="new">Новая заявка</option>
+        <option value="contacted">Связались</option>
+        <option value="scheduled">Запланирована</option>
+        <option value="completed">Выполнена</option>
+        <option value="cancelled">Отменена</option>
+      </select>
+      <button class="save">Сохранить изменения</button>
+      <p class="small"></p>
+    `;
+
+    card.querySelector(".price").value = order.estimated_price ?? "";
+    card.querySelector(".status").value = order.status || "new";
+
+    const photosBox = card.querySelector(".photos");
+    const paths = Array.isArray(order.photo_paths) ? order.photo_paths : [];
+
+    if(paths.length === 0){
+      photosBox.textContent = "Фотографии не прикреплены.";
+    } else {
+      photosBox.textContent = "";
+      for(const path of paths){
+        const {data:photo,error:photoError} = await db.storage
+          .from("order-photos")
+          .createSignedUrl(path,3600);
+
+        if(photoError){
+          const note = document.createElement("span");
+          note.textContent = "Не удалось открыть фото";
+          photosBox.appendChild(note);
+        } else {
+          const img = document.createElement("img");
+          img.src = photo.signedUrl;
+          img.alt = "Фото мебели";
+          img.addEventListener("click",()=>window.open(photo.signedUrl,"_blank"));
+          photosBox.appendChild(img);
+        }
+      }
+    }
+
+    card.querySelector(".save").addEventListener("click",async()=>{
+      const saveButton = card.querySelector(".save");
+      const note = card.querySelector(".small");
+      saveButton.disabled = true;
+      note.textContent = "Сохраняем...";
+
+      const rawPrice = card.querySelector(".price").value;
+      const price = rawPrice === "" ? null : Number(rawPrice);
+
+      if(price !== null && (!Number.isFinite(price) || price < 0)){
+        note.textContent = "Проверьте стоимость.";
+        saveButton.disabled = false;
+        return;
+      }
+
+      const {error:updateError} = await db
+        .from("orders")
+        .update({
+          estimated_price:price,
+          status:card.querySelector(".status").value
+        })
+        .eq("id",order.id);
+
+      note.textContent = updateError
+        ? "Ошибка: " + updateError.message
+        : "Изменения сохранены!";
+
+      saveButton.disabled = false;
+    });
+
+    ordersBox.appendChild(card);
+  }
+}
+
+db.auth.getSession().then(({data})=>{
+  if(data.session) showLoggedIn();
+});
+</script>
+</body>
+</html>
