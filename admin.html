@@ -26,6 +26,8 @@ button:disabled{opacity:.5}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .small{font-size:12px;color:#777}
 .hidden{display:none}
+.whatsapp{display:block;text-align:center;background:#198754;color:white;text-decoration:none;padding:13px;border-radius:9px;font-weight:bold;margin:14px 0}
+.whatsapp.disabled{background:#999;pointer-events:none}
 </style>
 </head>
 <body>
@@ -85,6 +87,18 @@ function furnitureName(value){
   return value.type || JSON.stringify(value);
 }
 
+function whatsappNumber(phone){
+  let digits = String(phone || "").replace(/\D/g, "");
+
+  if(digits.startsWith("8") && digits.length === 11){
+    digits = "7" + digits.slice(1);
+  } else if(digits.length === 10){
+    digits = "7" + digits;
+  }
+
+  return digits.length >= 11 ? digits : "";
+}
+
 function showLoggedIn(){
   loginBox.classList.add("hidden");
   dashboard.classList.remove("hidden");
@@ -93,16 +107,19 @@ function showLoggedIn(){
 
 document.getElementById("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
+
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
   const message = document.getElementById("loginMessage");
   message.textContent = "Входим...";
 
   const {error} = await db.auth.signInWithPassword({email,password});
+
   if(error){
     message.textContent = "Ошибка входа: " + error.message;
     return;
   }
+
   showLoggedIn();
 });
 
@@ -138,6 +155,7 @@ async function loadOrders(){
   for(const order of data){
     const card = document.createElement("div");
     card.className = "order";
+
     const date = order.created_at
       ? new Date(order.created_at).toLocaleString("ru-RU")
       : "Не указана";
@@ -172,6 +190,32 @@ async function loadOrders(){
     card.querySelector(".price").value = order.estimated_price ?? "";
     card.querySelector(".status").value = order.status || "new";
 
+    const waLink = document.createElement("a");
+    waLink.className = "whatsapp";
+    waLink.textContent = "Написать клиенту в WhatsApp";
+
+    const number = whatsappNumber(order.phone);
+
+    if(number){
+      const greeting = order.customer_name || "клиент";
+      const furniture = furnitureName(order.furniture);
+
+      const text =
+        `Здравствуйте, ${greeting}! Это PURE HOME. ` +
+        `Получили вашу заявку на химчистку мебели (${furniture}). ` +
+        `Хотим уточнить несколько деталей.`;
+
+      waLink.href = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+      waLink.target = "_blank";
+      waLink.rel = "noopener noreferrer";
+    } else {
+      waLink.href = "#";
+      waLink.classList.add("disabled");
+      waLink.textContent = "Проверьте номер телефона клиента";
+    }
+
+    card.querySelector(".meta").after(waLink);
+
     const photosBox = card.querySelector(".photos");
     const paths = Array.isArray(order.photo_paths) ? order.photo_paths : [];
 
@@ -179,6 +223,7 @@ async function loadOrders(){
       photosBox.textContent = "Фотографии не прикреплены.";
     } else {
       photosBox.textContent = "";
+
       for(const path of paths){
         const {data:photo,error:photoError} = await db.storage
           .from("order-photos")
@@ -201,6 +246,7 @@ async function loadOrders(){
     card.querySelector(".save").addEventListener("click",async()=>{
       const saveButton = card.querySelector(".save");
       const note = card.querySelector(".small");
+
       saveButton.disabled = true;
       note.textContent = "Сохраняем...";
 
