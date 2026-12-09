@@ -147,7 +147,17 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
 
     if(error) throw error;
 try {
-  await fetch("https://pure-home-notify.purehome67.workers.dev/", {
+const notifyResponse = await fetch(
+  "https://pure-home-notify.purehome67.workers.dev/",
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(order)
+  }
+);
+
+const notifyText = await notifyResponse.text();
+alert("Telegram: " + notifyResponse.status + " " + notifyText);
     method: "POST",
     headers: {
       "Content-Type": "application/json"
