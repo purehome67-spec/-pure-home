@@ -1,54 +1,127 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17251f">
-<title>PURE HOME — химчистка мебели в Караганде</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PURE HOME — Химчистка мебели</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--ink:#17251f;--muted:#68736d;--cream:#f5f4ef;--white:#fff;--accent:#c7d7c8;--line:#e5e8e2}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:22px 20px;background:var(--ink);color:white;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:22px;font-weight:800;letter-spacing:2px}.tag{font-size:11px;letter-spacing:1.5px;color:#c7d7c8}
-main{max-width:760px;margin:auto;padding:28px 18px 60px}.hero{padding:34px 24px;border-radius:22px;background:#e4ebe3}
-.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#52665a;font-weight:700}
-h1{font-size:clamp(32px,8vw,54px);line-height:1.02;margin:14px 0}.hero p{color:#526158;line-height:1.55;margin-bottom:24px}
-.btn{display:inline-block;background:var(--ink);color:white;text-decoration:none;border:0;border-radius:12px;padding:15px 20px;font-weight:700;font-size:15px}
-section{margin-top:30px}.section-title{font-size:23px;margin:0 0 14px}.prices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.price{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.price strong{display:block;font-size:23px;margin-top:8px}.price span{color:var(--muted);font-size:13px}
-form{background:white;border:1px solid var(--line);border-radius:18px;padding:20px}
-label{display:block;font-size:13px;font-weight:700;margin:14px 0 7px}input,select,textarea{width:100%;border:1px solid #d9dfd9;border-radius:10px;padding:13px;font:inherit;background:#fff;color:var(--ink)}
-textarea{min-height:90px;resize:vertical}.hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
-@media(max-width:480px){.prices{grid-template-columns:1fr}.hero{padding:28px 20px}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f4f5f2;color:#252923;font-family:Arial,sans-serif}
+.container{max-width:520px;margin:25px auto;background:white;padding:25px;border-radius:18px}
+h1{text-align:center;letter-spacing:4px;margin-bottom:5px}
+.sub{text-align:center;color:#777;margin-bottom:25px}
+h2{font-size:21px}
+input,select,textarea{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #ddd;border-radius:10px;font-size:16px;background:white}
+label{font-size:14px;font-weight:bold}
+button{width:100%;padding:16px;background:#273d32;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold}
+.note{text-align:center;color:#777;font-size:13px;margin-top:18px}
+.price{text-align:center;background:#f1f4ef;padding:15px;border-radius:10px;margin:15px 0}
 </style>
 </head>
 <body>
-<header><div><div class="brand">PURE HOME</div><div class="tag">ЧИСТОТА, КОТОРУЮ ВИДНО</div></div><div style="font-size:12px">КАРАГАНДА</div></header>
-<main>
-<div class="hero">
-<div class="eyebrow">Выездная химчистка мебели</div>
-<h1>Вернём вашей мебели свежесть</h1>
-<p>Профессиональная чистка диванов, матрасов и мягкой мебели с выездом по Караганде.</p>
-<a class="btn" href="#request">Оставить заявку</a>
+<div class="container">
+<h1>PURE HOME</h1>
+<p class="sub">Профессиональная химчистка мебели · Караганда</p>
+
+<div class="price">
+<strong>Чистота и свежесть вашего дома</strong><br>
+Оставьте заявку — мы свяжемся с вами!
 </div>
-<section><h2 class="section-title">Специальные цены</h2>
-<div class="prices">
-<div class="price"><span>Стандартный диван</span><strong>5 000 ₸</strong></div>
-<div class="price"><span>Двуспальный матрас</span><strong>5 000 ₸</strong><span>за одну сторону</span></div>
-</div></section>
-<section id="request"><h2 class="section-title">Заявка на химчистку</h2>
-<form onsubmit="event.preventDefault();alert('Это предварительная версия сайта. Отправка заявок будет подключена после настройки базы данных. Напишите нам в WhatsApp: +7 708 828 40 51');">
-<label for="name">Ваше имя</label><input id="name" required placeholder="Как к вам обращаться">
-<label for="phone">Номер телефона</label><input id="phone" required type="tel" placeholder="+7 ___ ___ __ __">
-<label for="furniture">Что нужно почистить?</label><select id="furniture" required><option value="">Выберите мебель</option><option>Диван</option><option>Матрас</option><option>Кресло</option><option>Стулья</option><option>Другое</option></select>
-<label for="details">Количество, размеры и состояние мебели</label><textarea id="details" placeholder="Например: диван 3-местный, есть пятна..."></textarea>
-<label for="address">Адрес в Караганде</label><input id="address" placeholder="Район, улица">
-<label for="photos">Фотографии мебели</label><input id="photos" type="file" accept="image/*" multiple>
-<p class="hint">Пока это макет формы: заявки и фотографии ещё не отправляются в базу. Подключим отправку на следующем этапе.</p>
-<button class="btn" style="margin-top:18px;width:100%" type="submit">Отправить заявку</button>
-</form></section>
-<section style="text-align:center"><h2 class="section-title">Есть вопросы?</h2><p style="color:var(--muted)">Напишите нам — поможем оценить стоимость чистки.</p><a class="btn" href="https://wa.me/77088284051">WhatsApp PURE HOME</a></section>
-</main>
-<footer>PURE HOME · Караганда · По предварительной записи</footer>
-</body></html>
+
+<h2>Оставить заявку</h2>
+
+<form id="orderForm">
+<label>Ваше имя</label>
+<input name="customer_name" required placeholder="Как вас зовут?">
+
+<label>Номер телефона</label>
+<input name="phone" required type="tel" placeholder="+7 777 000 00 00">
+
+<label>Что нужно почистить?</label>
+<select name="furniture_type" required>
+<option value="">Выберите мебель</option>
+<option>Диван</option>
+<option>Матрас</option>
+<option>Кресло</option>
+<option>Стулья</option>
+<option>Ковёр</option>
+<option>Автомобильный салон</option>
+<option>Другое</option>
+</select>
+
+<label>Опишите мебель и загрязнения</label>
+<textarea name="description" rows="3" placeholder="Например: диван трёхместный, есть пятна..."></textarea>
+
+<label>Адрес</label>
+<input name="address" required placeholder="Ваш адрес">
+
+<label>Фото мебели</label>
+<input id="photo" type="file" accept="image/*">
+
+<button id="submitBtn" type="submit">Отправить заявку</button>
+</form>
+
+<p class="note">PURE HOME · Караганда</p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ilwrlamjqohyxkigyuer.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dFLx-wRtpE3hEXdbNUKxFw__WhKnp3h";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = document.getElementById("submitBtn");
+  button.disabled = true;
+  button.textContent = "Отправляем...";
+
+  try {
+    const form = new FormData(this);
+    let photoPath = null;
+    const file = document.getElementById("photo").files[0];
+
+    if (file) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = Date.now() + "_" + safeName;
+
+      const { data, error } = await db.storage
+        .from("order-photos")
+        .upload(path, file);
+
+      if (error) throw error;
+      photoPath = data.path;
+    }
+
+    const order = {
+      customer_name: form.get("customer_name"),
+      phone: form.get("phone"),
+      furniture_type: form.get("furniture_type"),
+      description: form.get("description"),
+      address: form.get("address"),
+      photo_url: photoPath,
+      price: null,
+      status: "new"
+    };
+
+    const { error } = await db.from("orders").insert([order]);
+
+    if (error) throw error;
+
+    alert("Спасибо! Ваша заявка отправлена. PURE HOME скоро свяжется с вами.");
+    this.reset();
+
+  } catch (error) {
+    console.error(error);
+    alert("Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами по телефону.");
+  }
+
+  button.disabled = false;
+  button.textContent = "Отправить заявку";
+});
+</script>
+</body>
+</html>
