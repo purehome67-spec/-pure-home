@@ -74,7 +74,7 @@ button:disabled{opacity:.6}
 <input name="estimated_price" type="number" min="0" placeholder="Сумма в тенге">
 
 <button id="submitBtn" type="submit">Отправить заявку</button>
-<p id="message" role="status"></p>
+<p id="message" role="status" aria-live="polite"></p>
 </form>
 
 <p class="note">PURE HOME · Караганда</p>
@@ -83,9 +83,11 @@ button:disabled{opacity:.6}
 <script>
 const SUPABASE_URL = "https://ilwrlamjqohyxkigyuer.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dFLx-wRtpE3hEXdbNUKxFw__WhKnp3h";
-const NOTIFY_URL = "https://pure-home-notify.purehome67.workers.dev/";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const formElement = document.getElementById("orderForm");
 const button = document.getElementById("submitBtn");
@@ -99,9 +101,9 @@ formElement.addEventListener("submit", async function(e) {
 
   button.disabled = true;
   button.textContent = "Отправляем...";
-  message.textContent = "";
+  message.textContent = "Пожалуйста, подождите...";
 
-  let uploadedPaths = [];
+  const uploadedPaths = [];
 
   try {
     const form = new FormData(formElement);
@@ -158,41 +160,23 @@ formElement.addEventListener("submit", async function(e) {
 
     if (insertError) throw insertError;
 
-    message.textContent = "Заявка отправлена! Сейчас уведомим PURE HOME.";
+    message.textContent =
+      "Заявка успешно отправлена! Скоро PURE HOME свяжется с вами.";
+
+    alert(
+      "Спасибо! Ваша заявка успешно отправлена. PURE HOME скоро свяжется с вами."
+    );
 
     formElement.reset();
-
-    try {
-      const notifyResponse = await fetch(NOTIFY_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(order)
-      });
-
-      const notifyText = await notifyResponse.text();
-
-      if (!notifyResponse.ok) {
-        console.error("Ошибка Telegram:", notifyResponse.status, notifyText);
-      } else {
-        console.log("Telegram notification:", notifyText);
-      }
-    } catch (notifyError) {
-      console.error("Ошибка уведомления Telegram:", notifyError);
-    }
-
-    message.textContent =
-      "Спасибо! Ваша заявка успешно отправлена. PURE HOME скоро свяжется с вами.";
-
-    alert("Заявка успешно отправлена!");
 
   } catch (error) {
     console.error("Ошибка заявки:", error);
 
-    message.textContent = "Не удалось отправить заявку: " + error.message;
+    message.textContent =
+      "Не удалось отправить заявку: " + error.message;
 
     alert("Ошибка отправки: " + error.message);
+
   } finally {
     button.disabled = false;
     button.textContent = "Отправить заявку";
