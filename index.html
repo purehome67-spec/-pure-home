@@ -146,7 +146,17 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
     const {error} = await db.from("orders").insert([order]);
 
     if(error) throw error;
-
+try {
+  await fetch("https://pure-home-notify.purehome67.workers.dev/", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(order)
+  });
+} catch (e) {
+  console.log("Telegram notification error:", e);
+}
     alert("Заявка успешно отправлена! PURE HOME скоро свяжется с вами.");
     this.reset();
 
