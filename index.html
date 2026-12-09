@@ -18,13 +18,13 @@ input,select,textarea{width:100%;padding:14px;margin-top:7px;border:1px solid #d
 button{width:100%;padding:16px;margin-top:20px;background:#293e32;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold}
 button:disabled{opacity:.6}
 .note{text-align:center;color:#777;font-size:13px;margin-top:20px}
+.hint{font-size:12px;color:#777;margin-top:6px}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>PURE HOME</h1>
 <p class="sub">Профессиональная химчистка мебели · Караганда</p>
-
 <h2>Оставить заявку</h2>
 
 <form id="orderForm">
@@ -66,6 +66,10 @@ button:disabled{opacity:.6}
 <label>Примерная стоимость (если известна)</label>
 <input name="estimated_price" type="number" min="0" placeholder="Укажите сумму в тенге">
 
+<label>Фотографии мебели</label>
+<input id="photos" type="file" accept="image/*" multiple>
+<p class="hint">Можно прикрепить до 5 фотографий. Максимум 8 МБ на каждую.</p>
+
 <button id="submitBtn" type="submit">Отправить заявку</button>
 </form>
 
@@ -75,17 +79,51 @@ button:disabled{opacity:.6}
 <script>
 const SUPABASE_URL = "https://ilwrlamjqohyxkigyuer.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dFLx-wRtpE3hEXdbNUKxFw__WhKnp3h";
-
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 document.getElementById("orderForm").addEventListener("submit", async function(e){
   e.preventDefault();
 
   const button = document.getElementById("submitBtn");
+  const photoInput = document.getElementById("photos");
+  const files = Array.from(photoInput.files);
+
+  if(files.length > 5){
+    alert("Можно прикрепить максимум 5 фотографий.");
+    return;
+  }
+
+  if(files.some(file => !file.type.startsWith("image/"))){
+    alert("Пожалуйста, выберите только фотографии.");
+    return;
+  }
+
+  if(files.some(file => file.size > 8 * 1024 * 1024)){
+    alert("Размер каждой фотографии не должен превышать 8 МБ.");
+    return;
+  }
+
   button.disabled = true;
   button.textContent = "Отправляем...";
 
   try {
+    const photoPaths = [];
+
+    for(const file of files){
+      const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"");
+      const path = crypto.randomUUID() + "." + extension;
+
+      const {data, error} = await db.storage
+        .from("order-photos")
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if(error) throw error;
+      photoPaths.push(data.path);
+    }
+
     const form = new FormData(this);
 
     const order = {
@@ -101,6 +139,7 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
       estimated_price: form.get("estimated_price")
         ? Number(form.get("estimated_price"))
         : null,
+      photo_paths: photoPaths,
       status: "new"
     };
 
